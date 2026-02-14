@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador de Tableros de Fuerza v1.2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--s1:#12121a;--s2:#1a1a25;--s3:#22222f;--bd:#2a2a3a;--tx:#e8e8ef;--t2:#9595a8;--t3:#65657a;--am:#f59e0b;--ag:rgba(245,158,11,.12);--gn:#22c55e;--gd:rgba(34,197,94,.15);--rd:#ef4444;--rdd:rgba(239,68,68,.15);--bl:#3b82f6;--bld:rgba(59,130,246,.15);--r:8px;--rl:12px;--f:'DM Sans',sans-serif;--m:'JetBrains Mono',monospace}
+body{font-family:var(--f);background:var(--bg);color:var(--tx);font-size:13px}
+.app{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+.hdr{display:flex;align-items:center;gap:12px;padding:16px 0;margin-bottom:20px;border-bottom:1px solid var(--bd)}
+.hdr-i{width:38px;height:38px;background:linear-gradient(135deg,var(--am),#d97706);border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:#000;flex-shrink:0}
+.hdr-i svg{width:18px;height:18px}
+.hdr h1{font-size:18px;font-weight:700;letter-spacing:-.5px}
+.hdr p{font-size:12px;color:var(--t3);margin-top:1px}
+.ver{margin-left:auto;font-size:10px;font-family:var(--m);color:var(--am);background:var(--ag);padding:3px 8px;border-radius:4px;white-space:nowrap}
+.db-status{font-size:9px;font-family:var(--m);padding:3px 8px;border-radius:4px;margin-left:8px;white-space:nowrap}
+.db-ok{background:var(--gd);color:var(--gn)}.db-off{background:var(--ag);color:var(--am)}.db-err{background:var(--rdd);color:var(--rd)}.db-load{background:var(--bld);color:var(--bl)}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:14px;overflow:hidden}
+.ch2{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none}
+.ch2:hover{background:var(--s2)}
+.ch2 h2{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cb{padding:0 16px 16px}
+.tg{font-size:9px;font-family:var(--m);padding:2px 6px;border-radius:3px;font-weight:500}
+.ta{background:var(--ag);color:var(--am)}.tgn{background:var(--gd);color:var(--gn)}.tb{background:var(--bld);color:var(--bl)}.tm{background:var(--s3);color:var(--t2)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.fi{display:flex;flex-direction:column;gap:4px}
+.fi label{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.fi input,.fi select{background:var(--s3);border:1px solid var(--bd);border-radius:5px;padding:7px 9px;font-size:13px;font-family:var(--m);color:var(--tx);outline:none;width:100%}
+.fi input:focus,.fi select:focus{border-color:var(--am);box-shadow:0 0 0 2px var(--ag)}
+.fi select{cursor:pointer;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239595a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.rr{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);flex-wrap:wrap}
+.ri{display:flex;flex-direction:column;gap:1px}
+.rl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.rv{font-size:16px;font-weight:700;font-family:var(--m);color:var(--am)}
+.ru{font-size:11px;color:var(--t3);margin-left:2px}
+.ci{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.cih{display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:12px;cursor:pointer}
+.cih:hover{background:var(--s3)}
+.cn{font-family:var(--m);font-size:10px;font-weight:600;color:var(--am);background:var(--ag);padding:2px 6px;border-radius:3px;flex-shrink:0}
+.cid{flex:1;color:var(--t2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cid b{color:var(--tx)}
+.ca{display:flex;gap:4px}
+.bi{background:transparent;border:1px solid var(--bd);border-radius:4px;padding:4px 6px;cursor:pointer;color:var(--t3);display:flex;align-items:center}
+.bi:hover{border-color:var(--t3);color:var(--tx)}
+.bi.dg:hover{border-color:var(--rd);color:var(--rd);background:var(--rdd)}
+.bi svg{width:12px;height:12px}
+.cib{padding:0 12px 12px}
+.csr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.tw{overflow-x:auto}
+table.mt{width:100%;border-collapse:collapse;font-size:10px;min-width:680px}
+table.mt th{text-align:left;padding:5px 7px;font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);background:var(--s3);border-bottom:1px solid var(--bd)}
+table.mt td{padding:4px 7px;border-bottom:1px solid rgba(42,42,58,.4);color:var(--t2)}
+table.mt td:first-child{text-align:center;font-family:var(--m);font-size:9px;color:var(--t3);width:28px}
+table.mt .ct{text-align:center;font-family:var(--m);font-weight:600;color:var(--tx);width:40px}
+table.mt .un{text-align:center;font-size:9px;color:var(--t3);width:35px}
+table.mt tr:hover td{background:rgba(245,158,11,.02)}
+table.mt .vt{color:var(--am);font-style:italic;font-size:9px}
+table.mt select.isel{background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:2px 4px;font-size:9px;font-family:var(--m);color:var(--am);outline:none;max-width:280px;cursor:pointer;width:100%}
+.msh{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:5px 8px;border-radius:4px 4px 0 0;display:flex;align-items:center;gap:6px;margin-top:8px}
+.msh.f{background:rgba(239,68,68,.08);color:#f87171}
+.msh.c{background:rgba(59,130,246,.08);color:#60a5fa}
+.mc2{margin-left:auto;background:rgba(255,255,255,.06);color:var(--t3);font-size:9px;padding:1px 5px;border-radius:2px}
+table.ct2{width:100%;border-collapse:collapse;font-size:10px;min-width:680px}
+table.ct2 th{text-align:left;padding:6px 7px;font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);background:var(--s3);border-bottom:1px solid var(--bd)}
+table.ct2 td{padding:5px 7px;border-bottom:1px solid rgba(42,42,58,.4);color:var(--t2)}
+table.ct2 td:first-child{font-family:var(--m);font-size:9px;color:var(--t3);text-align:center;width:30px}
+table.ct2 .ct{font-family:var(--m);font-weight:600;color:var(--am);text-align:center;width:50px}
+table.ct2 .un{text-align:center;width:35px;font-size:9px;color:var(--t3)}
+table.ct2 tr:hover td{background:rgba(245,158,11,.02)}
+.cf2{display:flex;justify-content:space-between;align-items:center;padding:10px 0;margin-top:6px;border-top:1px solid var(--bd)}
+.tl2{color:var(--t3);font-size:12px}.tv2{font-family:var(--m);font-weight:700;color:var(--am);font-size:15px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--f);cursor:pointer;border:none;transition:all .15s}
+.bs{background:var(--s3);border:1px solid var(--bd);color:var(--tx)}.bs:hover{border-color:var(--t3)}
+.bg2{background:transparent;border:1px dashed var(--bd);color:var(--t3);width:100%;justify-content:center;padding:10px}
+.bg2:hover{border-color:var(--am);color:var(--am);background:var(--ag)}
+.emp{text-align:center;padding:24px;color:var(--t3);font-size:12px}
+.ab{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.chv{transition:transform .2s}.chv.up{transform:rotate(180deg)}
+.hid{display:none}
+@media(max-width:700px){.fg{grid-template-columns:1fr 1fr}.csr{grid-template-columns:1fr}.cid{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- HEADER -->
+<div class="hdr">
+<div class="hdr-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+<div><h1>Cotizador de Tableros de Fuerza</h1><p>Materiales y equipos para tableros de control y potencia</p></div>
+<span class="ver">v1.2</span>
+<span class="db-status db-load" id="dbst">⏳ Cargando BD...</span>
+</div>
+
+<!-- SECCIÓN 1 -->
+<div class="card">
+<div class="ch2" onclick="togS('calc')"><h2>Cálculo de Corriente <span class="tg ta">SECCIÓN 1</span></h2><svg class="chv" id="ccalc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+<div class="cb" id="bcalc">
+<div class="fg">
+<div class="fi"><label>Potencia</label><input type="number" id="ip" value="4" min="0" step="0.5" oninput="recalc()"></div>
+<div class="fi"><label>Unidad</label><select id="iu" onchange="recalc()"><option value="HP">HP</option><option value="KW">KW</option></select></div>
+<div class="fi"><label>Voltaje</label><select id="iv" onchange="recalc()"><option value="110">110V</option><option value="220">220V</option><option value="380">380V</option><option value="440" selected>440V</option><option value="460">460V</option></select></div>
+<div class="fi"><label>Fases</label><select id="iph" onchange="recalc()"><option value="3">Trifásico</option><option value="1">Monofásico</option></select></div>
+<div class="fi"><label>FP (cos φ)</label><input type="number" id="ifp" value="0.85" min="0" max="1" step="0.01" oninput="recalc()"></div>
+<div class="fi"><label>Eficiencia η</label><input type="number" id="ieta" value="0.90" min="0" max="1" step="0.01" oninput="recalc()"></div>
+<div class="fi"><label>Factor Diseño</label><input type="number" id="ifd" value="1.25" min="1" step="0.05" oninput="recalc()"></div>
+</div>
+<div class="rr">
+<div class="ri"><span class="rl">Potencia</span><span class="rv" id="rpkw">—</span></div>
+<div class="ri"><span class="rl">Corriente Nominal (In)</span><span class="rv" id="rin">—</span></div>
+<div class="ri"><span class="rl">Corriente de Diseño (Id)</span><span class="rv" id="rid">—</span></div>
+</div>
+</div></div>
+
+<!-- SECCIÓN 2 -->
+<div class="card">
+<div class="ch2" onclick="togS('circ')"><h2>Circuitos del Tablero <span class="tg tgn">SECCIÓN 2</span> <span class="tg tm hid" id="cctag"></span></h2><svg class="chv" id="ccirc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+<div class="cb" id="bcirc">
+<div id="cc2"><div class="emp">Configura los parámetros arriba y agrega circuitos</div></div>
+<button class="btn bg2" onclick="addC()" style="margin-top:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar circuito</button>
+</div></div>
+
+<!-- SECCIÓN 3 -->
+<div class="card hid" id="concard">
+<div class="ch2" onclick="togS('con')"><h2>Resumen Consolidado <span class="tg tb">TOTAL</span></h2><svg class="chv" id="ccon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+<div class="cb" id="bcon">
+<div class="tw"><table class="ct2"><thead><tr><th style="text-align:center">N°</th><th>MATERIAL</th><th>DESCRIPCIÓN</th><th>MARCA</th><th>MODELO</th><th style="text-align:center">CANT</th><th style="text-align:center">UND</th></tr></thead><tbody id="conbody"></tbody></table></div>
+<div class="cf2"><span class="tl2" id="conitems"></span><span class="tv2" id="contotal"></span></div>
+<div class="ab"><button class="btn bs" onclick="expCSV()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar CSV</button></div>
+</div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG: Pega aquí tu Sheet ID
+// ═══════════════════════════════════════════
+const SHEET_ID = '1PLocPZIIGzHXopy4n8C0ALR9kVaZj57FTMvy0V9gXHU';
+const CACHE_KEY = 'cotizador_bd_v12';
+
+// ═══════════════════════════════════════════
+// HOJAS DEL SHEET Y SU MAPEO
+// ═══════════════════════════════════════════
+const SHEETS = {
+  CONTACTOR:        {tab:'CONTACTOR',        type:'corriente', matKey:'CONTACTOR'},
+  GUARDAMOTOR:      {tab:'GUARDAMOTOR',      type:'corriente', matKey:'GUARDAMOTOR'},
+  RELE_TERMICO:     {tab:'RELE_TERMICO',     type:'corriente', matKey:'RELE TÉRMICO'},
+  ARRANCADOR:       {tab:'ARRANCADOR',       type:'corriente', matKey:'ARRANCADOR ELECTRONICO'},
+  VARIADOR:         {tab:'VARIADOR',         type:'corriente', matKey:'VARIADOR DE FRECUENCIA'},
+  CONTACTO_AUX:     {tab:'CONTACTO_AUX',     type:'corriente', matKey:'CONTACTO AUXILIAR PARA CONTACTOR (1NC)'},
+  SELECTOR:         {tab:'SELECTOR',         type:'corriente', matKey:'SELECTOR'},
+  RELE_TEMPORIZADOR:{tab:'RELE_TEMPORIZADOR',type:'corriente', matKey:'RELÉ TEMPORIZADOR'},
+  CABLE_FUERZA:     {tab:'CABLE_FUERZA',     type:'cable',     matKey:'CABLE FUERZA'},
+  TERMINAL_FUERZA:  {tab:'TERMINAL_FUERZA',  type:'corriente', matKey:'TERMINAL FUERZA'},
+  BORNERA_TIERRA:   {tab:'BORNERA_TIERRA',   type:'corriente', matKey:'BORNERA DE TIERRA'},
+  BORNERA_FUERZA:   {tab:'BORNERA_FUERZA',   type:'corriente', matKey:'BORNERAS DE FUERZA'},
+  TAPA_BORNERA:     {tab:'TAPA_BORNERA',     type:'corriente', matKey:'TAPA LATERAL DE BORNERA'},
+};
+
+// ═══════════════════════════════════════════
+// MATERIALES FIJOS (nunca cambian)
+// ═══════════════════════════════════════════
+const FIJ={
+"BLOQUE DE ASOCIACIÓN":{d:"BLOQUES DE ASOCIACIÓN GV2-LC1D",k:"SCHNEIDER",o:"GV2AF3"},
+"BORNERA DOS PISOS":{d:"BORNERA TORNILLO 2 PISOS 2.5MM2",k:"SCHNEIDER",o:"NSYTRV24D"},
+"CABLE CONTROL":{d:"CABLE GPT 18AWG ROJO",k:"INDECO",o:"-"},
+"CABLE TIERRA":{d:"CABLE GPT 16AWG VERDE/AMARILLO",k:"INDECO",o:"-"},
+"CONTACTO AUXILIAR":{d:"BLOQUE CONTACTOS 1NA(FALLO)+1NA",k:"SCHNEIDER",o:"GVAD1010"},
+"ITM CONTROL":{d:"INTERRUPTOR MULTI-9 2X6A IC60N",k:"SCHNEIDER",o:"A9F74106"},
+"MANGA TERMO CONTRAÍBLE":{d:"MANGA TERMOCONTRAIBLE BLANCO 4Ф",k:"WOER",o:"F-10"},
+"PILOTO LUMINOSO AMBAR":{d:"PILOTO LUMINOSO AMBAR 230VAC",k:"SCHNEIDER",o:"XB4BVM5"},
+"PILOTO LUMINOSO ROJO":{d:"PILOTO LUMINOSO ROJO 230VAC",k:"SCHNEIDER",o:"XB4BVM4"},
+"PILOTO LUMINOSO VERDE":{d:"PILOTO LUMINOSO VERDE 230VAC",k:"SCHNEIDER",o:"XB4BVM3"},
+"PORTA ETIQUETA":{d:"PORTA ETIQUETA TRANSPARENTE DLM2",k:"DEGSON",o:"-"},
+"PULSADOR ROJO":{d:"PULSADOR ROJO 1NA",k:"SCHNEIDER",o:"XB4BP31"},
+"PULSADOR VERDE":{d:"PULSADOR VERDE 1NA",k:"SCHNEIDER",o:"XB4BP42"},
+"RELÉ":{d:"ZELIO RELAY RXM MINIATURA 220/230VAC 4C/A",k:"SCHNEIDER",o:"RXM4AB2P7"},
+"SOCKET DE RELÉ":{d:"SOCKET TORNILLO P/RELE ZELIO",k:"SCHNEIDER",o:"RXZE2M114M"},
+"TAPA LATERAL DE BORNERA DOS PISOS":{d:"PLACA SEP. BORNES 2 PISOS",k:"SCHNEIDER",o:"NSYTRACE24"},
+"TERMINAL CONTROL":{d:"TERMINAL SOBREMOLDEADO 18AWG",k:"CAMSCO",o:"-"},
+"TOPE":{d:"TOPE BORNERAS 2.5-240MM2",k:"SCHNEIDER",o:"NSYTRAABV35"}
+};
+
+// ═══════════════════════════════════════════
+// BD ARRANQUES (circuitos por tipo)
+// Claves control: L=Local, R=Local/Remoto, E=Remoto
+// ═══════════════════════════════════════════
+const DB={
+DD:{F:[{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:3},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"CONTACTOR",c:1},{m:"GUARDAMOTOR",c:1},{m:"BLOQUE DE ASOCIACIÓN",c:1},{m:"PORTA ETIQUETA",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:12},{m:"TOPE",c:2}],L:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO AMBAR",c:1},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:10},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:1},{m:"SELECTOR",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:3},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]},
+"DD - IG":{F:[{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:3},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"CONTACTO AUXILIAR PARA CONTACTOR (1NC)",c:1},{m:"CONTACTOR",c:2},{m:"GUARDAMOTOR",c:1},{m:"BLOQUE DE ASOCIACIÓN",c:1},{m:"PORTA ETIQUETA",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:30},{m:"TOPE",c:2}],L:[{m:"BORNERA DOS PISOS",c:7},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO AMBAR",c:1},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"SELECTOR",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:10},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:1},{m:"SELECTOR",c:2},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]},
+YD:{F:[{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:6},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"CONTACTOR",c:3},{m:"GUARDAMOTOR",c:1},{m:"BLOQUE DE ASOCIACIÓN",c:1},{m:"PORTA ETIQUETA",c:1},{m:"RELE TÉRMICO",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:39},{m:"TOPE",c:2}],L:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:1},{m:"RELÉ TEMPORIZADOR",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:11},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:2},{m:"RELÉ TEMPORIZADOR",c:1},{m:"SELECTOR",c:1},{m:"SOCKET DE RELÉ",c:2},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:4},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:2},{m:"SOCKET DE RELÉ",c:2},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]},
+VFD:{F:[{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:3},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"CONTACTOR",c:1},{m:"GUARDAMOTOR",c:1},{m:"BLOQUE DE ASOCIACIÓN",c:1},{m:"PORTA ETIQUETA",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:18},{m:"TOPE",c:2},{m:"VARIADOR DE FRECUENCIA",c:1}],L:[{m:"BORNERA DOS PISOS",c:4},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:3},{m:"SOCKET DE RELÉ",c:3},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:12},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:4},{m:"SELECTOR",c:1},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:4},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]},
+SS:{F:[{m:"ARRANCADOR ELECTRONICO",c:1},{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:3},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"GUARDAMOTOR",c:1},{m:"PORTA ETIQUETA",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:18},{m:"TOPE",c:2}],L:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO AMBAR",c:1},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:1},{m:"SOCKET DE RELÉ",c:1},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:11},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:4},{m:"SELECTOR",c:1},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:4},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:4},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]},
+"SS - BYP":{F:[{m:"ARRANCADOR ELECTRONICO",c:1},{m:"BORNERA DE TIERRA",c:1},{m:"BORNERAS DE FUERZA",c:3},{m:"CABLE FUERZA",c:1},{m:"CABLE TIERRA",c:1},{m:"CONTACTO AUXILIAR",c:1},{m:"CONTACTOR",c:1},{m:"GUARDAMOTOR",c:1},{m:"PORTA ETIQUETA",c:1},{m:"TAPA LATERAL DE BORNERA",c:1},{m:"TERMINAL FUERZA",c:30},{m:"TOPE",c:2}],L:[{m:"BORNERA DOS PISOS",c:5},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PILOTO LUMINOSO AMBAR",c:1},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:11},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:2},{m:"SOCKET DE RELÉ",c:2},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],R:[{m:"BORNERA DOS PISOS",c:11},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:5},{m:"PILOTO LUMINOSO ROJO",c:1},{m:"PILOTO LUMINOSO VERDE",c:1},{m:"PORTA ETIQUETA",c:1},{m:"PULSADOR ROJO",c:1},{m:"PULSADOR VERDE",c:1},{m:"RELÉ",c:4},{m:"SELECTOR",c:1},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}],E:[{m:"BORNERA DOS PISOS",c:4},{m:"CABLE CONTROL",c:1},{m:"ITM CONTROL",c:1},{m:"MANGA TERMO CONTRAÍBLE",c:3},{m:"PORTA ETIQUETA",c:1},{m:"RELÉ",c:4},{m:"SOCKET DE RELÉ",c:4},{m:"TAPA LATERAL DE BORNERA DOS PISOS",c:1},{m:"TERMINAL CONTROL",c:2},{m:"TOPE",c:2}]}
+};
+
+const AL={DD:"Directo","DD - IG":"Inv. Giro",YD:"Estrella-Δ",VFD:"VFD",SS:"Arr. Suave","SS - BYP":"SS+Bypass"};
+const CL={L:"Local",R:"Local/Remoto",E:"Remoto"};
+
+// ═══════════════════════════════════════════
+// GOOGLE SHEETS LOADER + CACHE
+// ═══════════════════════════════════════════
+let CAT = {}; // catálogos variables — se llena desde Sheet o cache
+let dbSource = 'none';
+
+function parseCSV(csv) {
+  const lines = csv.split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+  return lines.slice(1).map(line => {
+    const vals = [];
+    let current = '', inQuote = false;
+    for (let ch of line) {
+      if (ch === '"') { inQuote = !inQuote; }
+      else if (ch === ',' && !inQuote) { vals.push(current.trim()); current = ''; }
+      else { current += ch; }
+    }
+    vals.push(current.trim());
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] || ''; });
+    return obj;
+  });
+}
+
+async function fetchSheet(tabName) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return parseCSV(await r.text());
+}
+
+function transformRows(rows, type) {
+  return rows.filter(r => {
+    if (type === 'cable') return r.AIRE || r.DUCTO;
+    return r.HASTA && r.DESCRIPCION;
+  }).map(r => {
+    if (type === 'cable') {
+      return { aire: +r.AIRE || null, ducto: +r.DUCTO || null, d: r.DESCRIPCION, k: r.MARCA || '-', o: r.MODELO || '-' };
+    }
+    return {
+      a: +r.DESDE || 0, h: +r.HASTA || 0,
+      d: r.DESCRIPCION, k: r.MARCA || '-', o: r.MODELO || '-',
+      t: (r.TIPO || '').toLowerCase() || undefined
+    };
+  });
+}
+
+async function loadFromSheets() {
+  const st = document.getElementById('dbst');
+  st.className = 'db-status db-load'; st.textContent = '⏳ Cargando BD...';
+
+  if (SHEET_ID === 'TU_ID_AQUI') {
+    loadFromCache();
+    return;
+  }
+
+  try {
+    const allData = {};
+    for (const [key, cfg] of Object.entries(SHEETS)) {
+      const rows = await fetchSheet(cfg.tab);
+      allData[cfg.matKey] = transformRows(rows, cfg.type);
+    }
+    CAT = allData;
+    // Cache it
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: CAT })); } catch(e) {}
+    dbSource = 'online';
+    st.className = 'db-status db-ok'; st.textContent = '🟢 BD Online';
+    render();
+  } catch (e) {
+    console.warn('Sheet load failed, trying cache:', e);
+    loadFromCache();
+  }
+}
+
+function loadFromCache() {
+  const st = document.getElementById('dbst');
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (cached && cached.data) {
+      CAT = cached.data;
+      dbSource = 'cache';
+      const ago = Math.round((Date.now() - cached.ts) / 3600000);
+      st.className = 'db-status db-off'; st.textContent = '🟡 BD Offline (caché '+(ago < 1 ? '<1h' : ago+'h')+')';
+      render();
+      return;
+    }
+  } catch(e) {}
+  // No cache — empty
+  dbSource = 'none';
+  st.className = 'db-status db-err'; st.textContent = '🔴 Sin BD — configura Sheet ID';
+  render();
+}
+
+// ═══════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════
+let circs = [], idC = 1, expd = {}, sec = { calc: 1, circ: 1, con: 1 };
+let cableMode = 'ducto';
+
+function el(id) { return document.getElementById(id); }
+
+function gI(mat, Id) {
+  if (FIJ[mat]) return { ...FIJ[mat], tipo: 'fijo', opts: null };
+  const cat = CAT[mat];
+  if (!cat || !cat.length) return { d: mat + ' (sin BD)', k: '-', o: '⚠️', tipo: 'warn', opts: null };
+
+  if (mat === 'CABLE FUERZA') {
+    const key = cableMode === 'aire' ? 'aire' : 'ducto';
+    const valid = cat.filter(c => c[key] != null && c[key] >= Id).sort((a, b) => a[key] - b[key]);
+    if (!valid.length) return { d: 'FUERA DE RANGO', k: '-', o: '⚠️', tipo: 'cable', opts: cat };
+    return { d: valid[0].d, k: valid[0].k, o: valid[0].o || '-', tipo: valid.length > 1 ? 'cable' : 'cable-auto', opts: valid };
+  }
+
+  if (mat === 'CONTACTOR') {
+    const autos = cat.filter(c => c.t === 'auto' || !c.t).sort((a, b) => (a.h || 0) - (b.h || 0));
+    const cats2 = cat.filter(c => c.t === 'cat');
+    const match = autos.find(c => Id <= c.h);
+    if (match) return { d: match.d, k: match.k, o: match.o, tipo: 'auto', opts: [...autos, ...cats2] };
+    if (autos.length) { const last = autos[autos.length - 1]; return { d: last.d, k: last.k, o: last.o, tipo: 'auto', opts: [...autos, ...cats2] }; }
+    return { d: 'FUERA DE RANGO', k: '-', o: '⚠️', tipo: 'warn', opts: cat };
+  }
+
+  // Generic: find items where Id falls within [a, h]
+  const matches = cat.filter(c => Id >= (c.a || 0) && Id <= (c.h || 999));
+  if (matches.length === 1) return { d: matches[0].d, k: matches[0].k, o: matches[0].o || '-', tipo: 'auto', opts: matches };
+  if (matches.length > 1) return { d: matches[0].d, k: matches[0].k, o: matches[0].o || '-', tipo: 'cat', opts: matches };
+  // No exact match — find closest >= Id
+  const above = cat.filter(c => (c.h || 0) >= Id).sort((a, b) => (a.a || 0) - (b.a || 0));
+  if (above.length) return { d: above[0].d, k: above[0].k, o: above[0].o || '-', tipo: above.length > 1 ? 'cat' : 'auto', opts: above };
+  return { d: 'FUERA DE RANGO', k: '-', o: '⚠️', tipo: 'warn', opts: cat };
+}
+
+function gCV() {
+  const p = +(el('ip').value) || 0, u = el('iu').value, v = +(el('iv').value) || 440, ph = el('iph').value;
+  const fp = +(el('ifp').value) || .85, eta = +(el('ieta').value) || .9, fd = +(el('ifd').value) || 1.25;
+  const pkw = u === 'HP' ? p * .746 : p, pw = pkw * 1000;
+  let In = 0; if (v > 0 && fp > 0 && eta > 0) In = ph === '3' ? pw / (Math.sqrt(3) * v * fp * eta) : pw / (v * fp * eta);
+  return { p, u, v, ph, fp, eta, fd, pkw, In, Id: In * fd };
+}
+
+function recalc() {
+  const { pkw, In, Id } = gCV();
+  el('rpkw').innerHTML = pkw.toFixed(3) + '<span class="ru">KW</span>';
+  el('rin').innerHTML = In.toFixed(2) + '<span class="ru">A</span>';
+  el('rid').innerHTML = Id.toFixed(2) + '<span class="ru">A</span>';
+}
+
+function togS(k) { sec[k] = !sec[k]; const b = el('b' + k); if (b) b.style.display = sec[k] ? '' : 'none'; const c = el('c' + k); if (c) c.classList.toggle('up', sec[k]); }
+function addC() { const cv = gCV(), id = idC++; circs.push({ id, tag: 'M-' + String(id).padStart(2, '0'), power: cv.p, unit: cv.u, voltage: cv.v, phase: cv.ph, fp: cv.fp, eta: cv.eta, fd: cv.fd, In: cv.In, Id: cv.Id, arranque: 'DD', control: 'L', sels: {} }); expd[id] = 1; render(); }
+function remC(id) { circs = circs.filter(c => c.id !== id); render(); }
+function dupC(id) { const s = circs.find(c => c.id === id); if (!s) return; const nid = idC++; circs.push({ ...s, id: nid, tag: 'M-' + String(nid).padStart(2, '0'), sels: { ...s.sels } }); expd[nid] = 1; render(); }
+function togC(id) { expd[id] = !expd[id]; render(); }
+function updC(id, f, v) { const c = circs.find(x => x.id === id); if (c) { c[f] = v; if (f === 'arranque' || f === 'control') c.sels = {}; } render(); }
+function selMat(cid, mat, val) { const c = circs.find(x => x.id === cid); if (c) c.sels[mat] = val; render(); }
+function setCableMode(m) { cableMode = m; circs.forEach(c => { delete c.sels['CABLE FUERZA']; }); render(); }
+
+function gM(a, ck) { const d = DB[a]; if (!d) return { f: [], c: [] }; return { f: d.F || [], c: d[ck] || [] }; }
+
+function esc(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+function mtH(items, type, circ) {
+  const lbl = type === 'f' ? '⚡ CIRCUITO DE POTENCIA' : '🔧 CIRCUITO DE CONTROL';
+  let h = '<div class="msh ' + (type === 'f' ? 'f' : 'c') + '">' + lbl + '<span class="mc2">' + items.length + '</span></div>';
+  h += '<div class="tw"><table class="mt"><thead><tr><th style="text-align:center">N°</th><th>MATERIAL</th><th>DESCRIPCIÓN / SELECCIÓN</th><th>MARCA</th><th>MODELO</th><th style="text-align:center">CANT</th><th style="text-align:center">UND</th></tr></thead><tbody>';
+  items.forEach((it, i) => {
+    const info = gI(it.m, circ.Id);
+    let descCell = info.d, modelCell = info.o || '-', marca = info.k;
+    const sel = circ.sels[it.m];
+
+    if ((info.tipo === 'cat') && info.opts && info.opts.length > 1) {
+      const opts = info.opts;
+      const cur = sel || (opts[0].o || opts[0].d);
+      descCell = '<select class="isel" onchange="selMat(' + circ.id + ",'" + esc(it.m) + "',this.value)\">";
+      opts.forEach(op => {
+        const val = op.o || op.d;
+        const label = (op.d + (op.o && op.o !== '-' ? ' [' + op.o + ']' : '')).substring(0, 90);
+        descCell += '<option value="' + esc(val) + '"' + (cur === val ? ' selected' : '') + '>' + label + '</option>';
+      });
+      descCell += '</select>';
+      const chosen = opts.find(op => (op.o || op.d) === cur) || opts[0];
+      modelCell = chosen.o || '-'; marca = chosen.k;
+    } else if ((info.tipo === 'cable' || info.tipo === 'cable-auto') && info.opts) {
+      const opts = info.opts.slice(0, 20);
+      if (opts.length > 1) {
+        const key = cableMode === 'aire' ? 'aire' : 'ducto';
+        const cur = sel || opts[0].d;
+        descCell = '<select class="isel" onchange="selMat(' + circ.id + ",'CABLE FUERZA',this.value)\">";
+        opts.forEach(op => { descCell += '<option value="' + esc(op.d) + '"' + (cur === op.d ? ' selected' : '') + '>' + op.d + ' (' + op[key] + 'A)</option>'; });
+        descCell += '</select>';
+        const chosen = opts.find(op => op.d === cur) || opts[0];
+        modelCell = chosen.o || '-'; marca = chosen.k;
+      }
+    }
+
+    const isVar = info.tipo !== 'fijo';
+    h += '<tr><td>' + (i + 1) + '</td><td>' + it.m + '</td><td>' + descCell + '</td><td>' + marca + '</td><td' + (isVar ? ' class="vt"' : '') + '>' + modelCell + '</td><td class="ct">' + it.c + '</td><td class="un">UND</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+
+function render() {
+  const cc = el('cc2'), ct2 = el('cctag'), conC = el('concard');
+  if (!circs.length) { cc.innerHTML = '<div class="emp">Configura los parámetros arriba y agrega circuitos</div>'; ct2.classList.add('hid'); conC.classList.add('hid'); return; }
+  ct2.classList.remove('hid'); ct2.textContent = circs.length + ' circ.'; conC.classList.remove('hid');
+
+  let h = '';
+  circs.forEach(ci => {
+    const isE = expd[ci.id], mats = gM(ci.arranque, ci.control);
+    const aO = Object.entries(AL).map(([k, v]) => '<option value="' + k + '"' + (k === ci.arranque ? ' selected' : '') + '>' + v + '</option>').join('');
+    const cO = Object.entries(CL).map(([k, v]) => '<option value="' + k + '"' + (k === ci.control ? ' selected' : '') + '>' + v + '</option>').join('');
+
+    h += '<div class="ci"><div class="cih" onclick="togC(' + ci.id + ')"><span class="cn">' + ci.tag + '</span>';
+    h += '<span class="cid"><b>' + ci.power + ci.unit + '</b> ' + ci.voltage + 'V ' + AL[ci.arranque] + ' ' + CL[ci.control] + ' | In:' + ci.In.toFixed(2) + 'A Id:' + ci.Id.toFixed(2) + 'A</span>';
+    h += '<div class="ca" onclick="event.stopPropagation()"><button class="bi" onclick="dupC(' + ci.id + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>';
+    h += '<button class="bi dg" onclick="remC(' + ci.id + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>';
+    h += '<svg class="chv' + (isE ? ' up' : '') + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>';
+
+    if (isE) {
+      h += '<div class="cib"><div class="csr">';
+      h += '<div class="fi"><label>Arranque</label><select onchange="updC(' + ci.id + ",\'arranque\',this.value)\">" + aO + '</select></div>';
+      h += '<div class="fi"><label>Control</label><select onchange="updC(' + ci.id + ",\'control\',this.value)\">" + cO + '</select></div>';
+      h += '<div class="fi"><label>Cable Inst.</label><select onchange="setCableMode(this.value)"><option value="ducto"' + (cableMode === 'ducto' ? ' selected' : '') + '>En Ducto</option><option value="aire"' + (cableMode === 'aire' ? ' selected' : '') + '>Al Aire</option></select></div>';
+      h += '</div>';
+      h += mtH(mats.f, 'f', ci);
+      h += mtH(mats.c, 'c', ci);
+      h += '</div>';
+    }
+    h += '</div>';
+  });
+  cc.innerHTML = h;
+  renderCon();
+}
+
+function getChosenInfo(mat, circ) {
+  const info = gI(mat, circ.Id);
+  const sel = circ.sels[mat];
+  if (sel && info.opts) {
+    if (mat === 'CABLE FUERZA') {
+      const found = info.opts.find(op => op.d === sel);
+      if (found) return { d: found.d, k: found.k, o: found.o || '-' };
+    } else {
+      const found = info.opts.find(op => (op.o || op.d) === sel);
+      if (found) return { d: found.d, k: found.k, o: found.o || '-' };
+    }
+  }
+  return { d: info.d, k: info.k, o: info.o || '-' };
+}
+
+function renderCon() {
+  const map = {};
+  circs.forEach(ci => {
+    const mats = gM(ci.arranque, ci.control);
+    [...mats.f, ...mats.c].forEach(it => {
+      const chosen = getChosenInfo(it.m, ci);
+      const key = it.m + '||' + chosen.d;
+      if (!map[key]) map[key] = { m: it.m, d: chosen.d, k: chosen.k, o: chosen.o, c: 0 };
+      map[key].c += it.c;
+    });
+  });
+  const sorted = Object.values(map).sort((a, b) => a.m.localeCompare(b.m));
+  let h = '', total = 0;
+  sorted.forEach((it, i) => { h += '<tr><td>' + (i + 1) + '</td><td>' + it.m + '</td><td>' + it.d + '</td><td>' + it.k + '</td><td>' + it.o + '</td><td class="ct">' + it.c + '</td><td class="un">UND</td></tr>'; total += it.c; });
+  el('conbody').innerHTML = h;
+  el('conitems').textContent = sorted.length + ' materiales únicos';
+  el('contotal').textContent = total + ' und totales';
+}
+
+function expCSV() {
+  const map = {};
+  circs.forEach(ci => {
+    const mats = gM(ci.arranque, ci.control);
+    [...mats.f, ...mats.c].forEach(it => {
+      const chosen = getChosenInfo(it.m, ci);
+      const key = it.m + '||' + chosen.d;
+      if (!map[key]) map[key] = { m: it.m, d: chosen.d, k: chosen.k, o: chosen.o, c: 0 };
+      map[key].c += it.c;
+    });
+  });
+  const sorted = Object.values(map).sort((a, b) => a.m.localeCompare(b.m));
+  let total = 0;
+  const rows = [['N°', 'MATERIAL', 'DESCRIPCIÓN', 'MARCA', 'MODELO', 'CANTIDAD', 'UNIDAD']];
+  sorted.forEach((it, i) => { rows.push([i + 1, it.m, it.d, it.k, it.o, it.c, 'UND']); total += it.c; });
+  rows.push([]); rows.push(['', '', '', '', 'TOTAL', total, '']);
+  rows.push([]); rows.push(['DETALLE DE CIRCUITOS']);
+  circs.forEach(ci => { rows.push([]); rows.push([ci.tag, ci.power + ci.unit, ci.voltage + 'V', AL[ci.arranque], CL[ci.control], 'In:' + ci.In.toFixed(2) + 'A', 'Id:' + ci.Id.toFixed(2) + 'A']); });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cotizacion_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+recalc();
+loadFromSheets();
+</script>
+</body>
+</html>
